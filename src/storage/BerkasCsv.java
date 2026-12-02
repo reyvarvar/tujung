@@ -29,6 +29,15 @@ public final class BerkasCsv implements Penyimpanan {
             } finally { Files.deleteIfExists(sementara); }
         } catch (IOException gagal) { throw new UncheckedIOException(gagal); }
     }
+    public Map<String,Sandi> bacaAkun() {
+        Map<String,Sandi> akun = new LinkedHashMap<>();
+        for (String[] baris : baca("akun.csv")) akun.put(baris[0], Sandi.baca(baris[1]));
+        return akun;
+    }
+    public void simpanAkun(Map<String,Sandi> akun) {
+        tulis("akun.csv", akun.entrySet().stream()
+            .map(entri -> entri.getKey() + ";" + entri.getValue().enkode()).toList());
+    }
     public List<Lapangan> bacaLapangan() {
         if (Files.notExists(folder.resolve("lapangan.csv"))) {
             List<Lapangan> awal = List.of(new LapanganFutsal("F1","Arena Futsal",100000),

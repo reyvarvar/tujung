@@ -50,14 +50,15 @@ public final class Jendela extends JFrame {
     private boolean yakin(String pesan) {
         return JOptionPane.showConfirmDialog(this,pesan,"Konfirmasi",JOptionPane.YES_NO_OPTION)==JOptionPane.YES_OPTION;
     }
-    private void login() {
+    private void login() { login(""); }
+    private void login(String username) {
         JPanel dasar = new JPanel(new GridBagLayout());
         dasar.setBackground(LATAR);
         JPanel kartu = panel(new GridLayout(0,1,8,8));
         JLabel nama = new JLabel("Reservasi Lapangan Olahraga");
         nama.setFont(nama.getFont().deriveFont(Font.BOLD,20f));
         kartu.add(nama);
-        JTextField akun = new JTextField(24);
+        JTextField akun = new JTextField(username,24);
         JPasswordField sandi = new JPasswordField();
         JComboBox<String> peran = new JComboBox<>(new String[]{"Mahasiswa","Admin"});
         bidang(kartu,"Username",akun);
@@ -68,9 +69,36 @@ public final class Jendela extends JFrame {
             utama();
         });
         kartu.add(masuk);
+        kartu.add(tombol("Daftar",SEKUNDER,this::pendaftaran));
         dasar.add(kartu);
         setContentPane(dasar);
         getRootPane().setDefaultButton(masuk);
+        revalidate();
+        repaint();
+    }
+    private void pendaftaran() {
+        JPanel dasar = new JPanel(new GridBagLayout());
+        dasar.setBackground(LATAR);
+        JPanel kartu = panel(new GridLayout(0,1,8,8));
+        JLabel judulDaftar = new JLabel("Daftar akun mahasiswa");
+        judulDaftar.setFont(judulDaftar.getFont().deriveFont(Font.BOLD,20f));
+        kartu.add(judulDaftar);
+        JTextField akun = new JTextField(24);
+        JPasswordField sandi = new JPasswordField(), konfirmasi = new JPasswordField();
+        bidang(kartu,"Username",akun);
+        bidang(kartu,"Kata sandi",sandi);
+        bidang(kartu,"Konfirmasi kata sandi",konfirmasi);
+        JButton buat = tombol("Buat akun",UTAMA,() -> {
+            String nama = akun.getText().strip();
+            layanan.daftar(nama,new String(sandi.getPassword()),new String(konfirmasi.getPassword()));
+            login(nama);
+            JOptionPane.showMessageDialog(this,"Akun mahasiswa berhasil dibuat. Silakan masuk.");
+        });
+        kartu.add(buat);
+        kartu.add(tombol("Kembali ke login",SEKUNDER,this::login));
+        dasar.add(kartu);
+        setContentPane(dasar);
+        getRootPane().setDefaultButton(buat);
         revalidate();
         repaint();
     }

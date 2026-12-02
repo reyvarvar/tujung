@@ -9,14 +9,32 @@ public final class Layanan {
     private final Penyimpanan penyimpanan;
     private final HashMap<String,Lapangan> lapangan = new HashMap<>();
     private final ArrayList<Reservasi> pesanan;
-    private final List<User> akun = List.of(new Mahasiswa("mahasiswa","kampus123",false),
-        new Mahasiswa("member","kampus123",true), new Admin("admin","admin123"));
+    private final Map<String,Sandi> terdaftar;
+    private final List<User> akun = new ArrayList<>(List.of(new Mahasiswa("mahasiswa","kampus123",false),
+        new Mahasiswa("member","kampus123",true), new Admin("admin","admin123")));
     private User pengguna;
 
     public Layanan(Penyimpanan penyimpanan) {
         this.penyimpanan = penyimpanan;
+        terdaftar = penyimpanan.bacaAkun();
+        terdaftar.forEach((nama, sandi) -> akun.add(new Mahasiswa(nama, sandi)));
         for (Lapangan l : penyimpanan.bacaLapangan()) lapangan.put(l.getId(), l);
         pesanan = new ArrayList<>(penyimpanan.bacaReservasi());
+    }
+    public void daftar(String nama, String sandi, String konfirmasi) {
+        String username = nama.strip();
+        if (!username.matches("[A-Za-z0-9_.-]{1,40}"))
+            throw new IllegalArgumentException("Gunakan 1–40 huruf, angka, titik, garis bawah, atau tanda hubung untuk username.");
+        if (sandi.isBlank()) throw new IllegalArgumentException("Isi kata sandi.");
+        if (!sandi.equals(konfirmasi)) throw new IllegalArgumentException("Konfirmasi kata sandi berbeda.");
+        if (akun.stream().anyMatch(u -> u.getNama().equalsIgnoreCase(username)))
+            throw new IllegalArgumentException("Username sudah digunakan.");
+        Sandi sidik = Sandi.buat(sandi);
+        Map<String,Sandi> salinan = new LinkedHashMap<>(terdaftar);
+        salinan.put(username, sidik);
+        penyimpanan.simpanAkun(salinan);
+        terdaftar.put(username, sidik);
+        akun.add(new Mahasiswa(username, sidik));
     }
     public User masuk(String nama, String sandi, String peran) {
         pengguna = akun.stream().filter(u -> u.getNama().equals(nama) && u.cocok(sandi)
